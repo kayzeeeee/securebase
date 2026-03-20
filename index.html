@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SecureBase — We Find What Others Miss</title>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Google+Sans+Display:wght@400;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #070709;
+    --dark: #0d0d12;
+    --card: #11111a;
+    --card2: #161620;
+    --border: #1e1e2e;
+    --purple: #7c3aed;
+    --purple-light: #a78bfa;
+    --purple-dim: rgba(124,58,237,0.12);
+    --purple-glow: rgba(124,58,237,0.06);
+    --text: #ededf0;
+    --muted: #5a5a72;
+    --muted2: #8888aa;
+    --mono: 'Roboto Mono', monospace;
+    --sans: 'Google Sans', sans-serif;
+    --display: 'Google Sans Display', 'Google Sans', sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--black); color: var(--text); font-family: var(--sans); overflow-x: hidden; }
+  body::after { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E"); pointer-events: none; z-index: 9999; }
+
+  /* NAV */
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 1.25rem 5rem; display: flex; justify-content: space-between; align-items: center; background: rgba(7,7,9,0.92); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+  .logo { font-family: var(--mono); font-size: 0.9rem; color: var(--text); text-decoration: none; letter-spacing: 0.15em; display: flex; align-items: center; gap: 0.6rem; }
+  .logo-dot { width: 6px; height: 6px; background: var(--purple); border-radius: 50%; box-shadow: 0 0 10px var(--purple); }
+  .nav-links { display: flex; gap: 2.5rem; align-items: center; }
+  .nav-links a { font-size: 0.82rem; color: var(--muted2); text-decoration: none; transition: color 0.2s; font-weight: 500; }
+  .nav-links a:hover { color: var(--purple-light); }
+  .nav-cta { color: var(--purple-light) !important; border: 1px solid rgba(124,58,237,0.4) !important; padding: 0.5rem 1.25rem; border-radius: 4px; }
+  .nav-cta:hover { background: var(--purple-dim) !important; }
+
+  /* HERO */
+  .hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 9rem 5rem 5rem; position: relative; overflow: hidden; }
+  .hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 60% 40%, rgba(124,58,237,0.07) 0%, transparent 60%); pointer-events: none; }
+  .hero-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(124,58,237,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(124,58,237,0.03) 1px, transparent 1px); background-size: 60px 60px; pointer-events: none; mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 0%, transparent 100%); }
+  .hero-eyebrow { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 2.5rem; font-family: var(--mono); font-size: 0.7rem; color: var(--purple-light); letter-spacing: 0.25em; text-transform: uppercase; opacity: 0; animation: fadeUp 0.7s ease 0.1s forwards; }
+  .hero-eyebrow::before { content: ''; width: 32px; height: 1px; background: var(--purple); }
+  h1 { font-family: var(--display); font-weight: 700; font-size: clamp(3.5rem, 7.5vw, 7.5rem); line-height: 1; letter-spacing: -0.03em; margin-bottom: 2rem; max-width: 850px; opacity: 0; animation: fadeUp 0.7s ease 0.2s forwards; }
+  h1 em { font-style: normal; color: var(--purple-light); }
+  h1 .ghost { color: var(--muted); }
+  .hero-desc { font-size: 1.05rem; color: var(--muted2); max-width: 520px; line-height: 1.75; margin-bottom: 3rem; opacity: 0; animation: fadeUp 0.7s ease 0.3s forwards; }
+  .hero-actions { display: flex; gap: 1rem; align-items: center; opacity: 0; animation: fadeUp 0.7s ease 0.4s forwards; }
+  .btn-primary { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.875rem 2rem; background: var(--purple); color: white; font-size: 0.85rem; font-weight: 500; text-decoration: none; border-radius: 6px; transition: all 0.2s; }
+  .btn-primary:hover { background: #6d28d9; transform: translateY(-1px); box-shadow: 0 8px 30px rgba(124,58,237,0.3); }
+  .btn-ghost { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.875rem 2rem; color: var(--muted2); font-size: 0.85rem; font-weight: 500; text-decoration: none; border: 1px solid var(--border); border-radius: 6px; transition: all 0.2s; }
+  .btn-ghost:hover { border-color: var(--purple); color: var(--purple-light); }
+  .hero-stats { display: flex; margin-top: 5rem; border-top: 1px solid var(--border); opacity: 0; animation: fadeUp 0.7s ease 0.6s forwards; }
+  .stat { padding: 2rem 3rem 2rem 0; margin-right: 3rem; border-right: 1px solid var(--border); }
+  .stat:last-child { border-right: none; }
+  .stat-num { font-family: var(--mono); font-size: 1.8rem; color: var(--purple-light); font-weight: 500; }
+  .stat-label { font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem; letter-spacing: 0.05em; text-transform: uppercase; }
+
+  /* FRAMEWORKS */
+  .frameworks { padding: 2rem 5rem; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: var(--dark); display: flex; align-items: center; gap: 3rem; overflow-x: auto; }
+  .fw-label { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); letter-spacing: 0.2em; text-transform: uppercase; white-space: nowrap; flex-shrink: 0; }
+  .fw-list { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+  .fw-tag { font-family: var(--mono); font-size: 0.7rem; color: var(--muted2); padding: 0.4rem 0.875rem; border: 1px solid var(--border); border-radius: 3px; white-space: nowrap; transition: all 0.2s; cursor: default; }
+  .fw-tag:hover { border-color: var(--purple); color: var(--purple-light); background: var(--purple-dim); }
+
+  /* SECTIONS */
+  section { padding: 6rem 5rem; border-top: 1px solid var(--border); }
+  .section-label { font-family: var(--mono); font-size: 0.65rem; color: var(--purple-light); letter-spacing: 0.3em; text-transform: uppercase; margin-bottom: 1rem; }
+  h2 { font-family: var(--display); font-weight: 700; font-size: clamp(2rem, 3.5vw, 3rem); letter-spacing: -0.02em; margin-bottom: 1rem; line-height: 1.15; }
+  .section-desc { color: var(--muted2); font-size: 0.95rem; line-height: 1.75; max-width: 480px; margin-bottom: 4rem; }
+
+  /* SERVICES */
+  .services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .service-card { background: var(--card); padding: 2.5rem; transition: background 0.25s; }
+  .service-card:hover { background: var(--card2); }
+  .service-num { font-family: var(--mono); font-size: 0.6rem; color: var(--purple); letter-spacing: 0.2em; margin-bottom: 1.5rem; opacity: 0.8; }
+  .service-icon { width: 36px; height: 36px; border-radius: 8px; background: var(--purple-dim); display: flex; align-items: center; justify-content: center; margin-bottom: 1.25rem; font-size: 1rem; }
+  .service-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.875rem; line-height: 1.4; }
+  .service-desc { font-size: 0.8rem; color: var(--muted2); line-height: 1.75; }
+  .service-tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 1.5rem; }
+  .service-tag { font-family: var(--mono); font-size: 0.6rem; color: var(--purple-light); background: var(--purple-dim); padding: 0.25rem 0.5rem; border-radius: 3px; }
+
+  /* METHODOLOGY */
+  .method-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .method-card { background: var(--card); padding: 2rem; }
+  .method-step { font-family: var(--mono); font-size: 0.6rem; color: var(--purple); letter-spacing: 0.2em; margin-bottom: 1rem; opacity: 0.8; }
+  .method-title { font-size: 0.9rem; font-weight: 600; margin-bottom: 0.75rem; }
+  .method-desc { font-size: 0.78rem; color: var(--muted2); line-height: 1.7; }
+
+  /* ABOUT */
+  .about-wrap { display: grid; grid-template-columns: 1.2fr 1fr; gap: 6rem; }
+  .about-body p { color: var(--muted2); line-height: 1.85; font-size: 0.92rem; margin-bottom: 1.25rem; }
+  .about-body p strong { color: var(--text); font-weight: 500; }
+  .about-body p .accent { color: var(--purple-light); }
+  .capability-list { list-style: none; }
+  .capability-list li { display: flex; align-items: flex-start; gap: 0.875rem; padding: 1rem 0; border-bottom: 1px solid var(--border); font-size: 0.82rem; color: var(--muted2); line-height: 1.6; }
+  .capability-list li:first-child { border-top: 1px solid var(--border); }
+  .cap-icon { color: var(--purple-light); font-family: var(--mono); font-size: 0.75rem; flex-shrink: 0; margin-top: 0.1rem; }
+
+  /* CONTACT */
+  .contact-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start; }
+  .contact-left p { color: var(--muted2); font-size: 0.92rem; line-height: 1.75; margin-bottom: 2.5rem; }
+  .contact-items { display: flex; flex-direction: column; gap: 0.75rem; }
+  .contact-item { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; border: 1px solid var(--border); border-radius: 6px; text-decoration: none; color: var(--muted2); font-size: 0.82rem; font-family: var(--mono); transition: all 0.2s; background: var(--card); }
+  .contact-item:hover { border-color: var(--purple); color: var(--purple-light); background: var(--purple-dim); }
+  .contact-item-icon { width: 28px; height: 28px; background: var(--purple-dim); border-radius: 4px; display: flex; align-items: center; justify-content: center; color: var(--purple-light); font-size: 0.8rem; flex-shrink: 0; }
+
+  /* TERMINAL */
+  .terminal-box { background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .terminal-bar { padding: 0.875rem 1.25rem; background: var(--card2); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 0.5rem; }
+  .terminal-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .terminal-dot.r { background: #ff5f56; }
+  .terminal-dot.y { background: #ffbd2e; }
+  .terminal-dot.g { background: #27c93f; }
+  .terminal-title { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); margin-left: 0.5rem; letter-spacing: 0.1em; }
+  .terminal-body { padding: 1.5rem; font-family: var(--mono); font-size: 0.78rem; line-height: 2; color: var(--muted2); min-height: 280px; }
+  .t-cmd { color: var(--purple-light); }
+  .t-out { color: var(--text); padding-left: 1rem; }
+  .t-success { color: #4ade80; }
+  .t-warn { color: #fbbf24; }
+  .t-red { color: #f87171; }
+  .cursor { display: inline-block; width: 7px; height: 0.9em; background: var(--purple-light); vertical-align: text-bottom; animation: blink 1s step-end infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* FOOTER */
+  footer { padding: 2rem 5rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: var(--dark); }
+  .footer-logo { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); display: flex; align-items: center; gap: 0.5rem; }
+  .footer-logo span { color: var(--purple-light); }
+  footer p { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+  @media (max-width: 900px) {
+    nav { padding: 1.25rem 2rem; }
+    .nav-links a:not(.nav-cta) { display: none; }
+    .hero { padding: 8rem 2rem 4rem; }
+    section { padding: 4rem 2rem; }
+    .services-grid, .method-grid { grid-template-columns: 1fr; }
+    .about-wrap, .contact-wrap { grid-template-columns: 1fr; gap: 3rem; }
+    .frameworks { padding: 1.5rem 2rem; gap: 1.5rem; }
+    footer { flex-direction: column; gap: 1rem; padding: 2rem; text-align: center; }
+    .hero-stats { flex-wrap: wrap; }
+    .stat { padding: 1.5rem 2rem 1.5rem 0; margin-right: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="logo"><div class="logo-dot"></div>SecureBase</a>
+  <div class="nav-links">
+    <a href="#services">Services</a>
+    <a href="#methodology">Methodology</a>
+    <a href="#about">About</a>
+    <a href="#contact" class="nav-cta">Get in touch</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-eyebrow">Security Research & Penetration Testing</div>
+  <h1>We find<br><em>what others</em><br><span class="ghost">miss.</span></h1>
+  <p class="hero-desc">API security, penetration testing and compliance audits for companies that cannot afford to find out the hard way.</p>
+  <div class="hero-actions">
+    <a href="#contact" class="btn-primary">Start a conversation →</a>
+    <a href="#services" class="btn-ghost">View services</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">25+</div><div class="stat-label">Active findings</div></div>
+    <div class="stat"><div class="stat-num">14+</div><div class="stat-label">Years experience</div></div>
+    <div class="stat"><div class="stat-num">3</div><div class="stat-label">Continents</div></div>
+    <div class="stat"><div class="stat-num">0</div><div class="stat-label">Data retained</div></div>
+  </div>
+</div>
+
+<div class="frameworks">
+  <div class="fw-label">Frameworks & Standards</div>
+  <div class="fw-list">
+    <div class="fw-tag">OWASP API Top 10</div>
+    <div class="fw-tag">GDPR</div>
+    <div class="fw-tag">SOC2 Type II</div>
+    <div class="fw-tag">ISO 27001</div>
+    <div class="fw-tag">BOLA / IDOR</div>
+    <div class="fw-tag">JWT / OAuth 2.0</div>
+    <div class="fw-tag">MITRE ATT&CK</div>
+    <div class="fw-tag">CWE / CVE</div>
+    <div class="fw-tag">NIST CSF</div>
+    <div class="fw-tag">PCI DSS</div>
+    <div class="fw-tag">BC-DR</div>
+  </div>
+</div>
+
+<section id="services">
+  <div class="section-label">// Services</div>
+  <h2>What we do</h2>
+  <p class="section-desc">We test from the outside in. No automated scanners. No boilerplate. Real methodology, real findings.</p>
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-num">01</div>
+      <div class="service-icon">🔍</div>
+      <div class="service-title">API Security & Penetration Testing</div>
+      <div class="service-desc">We test your platform the way a real attacker would. Unauthenticated first. Pure logic and methodology. We surface what formal audits miss.</div>
+      <div class="service-tags"><span class="service-tag">OWASP API Top 10</span><span class="service-tag">BOLA</span><span class="service-tag">IDOR</span><span class="service-tag">JWT</span></div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">02</div>
+      <div class="service-icon">📋</div>
+      <div class="service-title">GDPR & Compliance Audits</div>
+      <div class="service-desc">Every finding mapped to your compliance obligations. SOC2 and ISO27001. Technical findings and what they mean for your auditors.</div>
+      <div class="service-tags"><span class="service-tag">GDPR</span><span class="service-tag">SOC2</span><span class="service-tag">ISO 27001</span></div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">03</div>
+      <div class="service-icon">🛡️</div>
+      <div class="service-title">DPO as a Service</div>
+      <div class="service-desc">External Data Protection Officer without the full time hire. Breach assessment, documentation and supervisory authority guidance on retainer.</div>
+      <div class="service-tags"><span class="service-tag">GDPR</span><span class="service-tag">ICO</span><span class="service-tag">DPA</span></div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">04</div>
+      <div class="service-icon">🎯</div>
+      <div class="service-title">Bug Bounty Consulting</div>
+      <div class="service-desc">Running a program or planning one? We help you scope it, structure it and get real value. We have been on both sides of the table.</div>
+      <div class="service-tags"><span class="service-tag">HackerOne</span><span class="service-tag">Bugcrowd</span><span class="service-tag">Scoping</span></div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">05</div>
+      <div class="service-icon">📚</div>
+      <div class="service-title">Training & Mentorship</div>
+      <div class="service-desc">Breaking into pentesting, API security or bug bounty hunting? We show you the real path. Practical, hands on and built from experience.</div>
+      <div class="service-tags"><span class="service-tag">API Security</span><span class="service-tag">Bug Bounty</span><span class="service-tag">OSCP Prep</span></div>
+    </div>
+    <div class="service-card">
+      <div class="service-num">06</div>
+      <div class="service-icon">🔄</div>
+      <div class="service-title">BC-DR & Security Documentation</div>
+      <div class="service-desc">Business continuity, disaster recovery planning and security documentation across multi-domain enterprise environments.</div>
+      <div class="service-tags"><span class="service-tag">BC-DR</span><span class="service-tag">NIST CSF</span><span class="service-tag">Enterprise</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="methodology">
+  <div class="section-label">// How we work</div>
+  <h2>Methodology</h2>
+  <p class="section-desc">Four phases. Every engagement. No shortcuts.</p>
+  <div class="method-grid">
+    <div class="method-card">
+      <div class="method-step">PHASE 01</div>
+      <div class="method-title">Passive Reconnaissance</div>
+      <div class="method-desc">We start anonymous. No account, no credentials. Public flows, API responses, network traffic. Real attacker starting point.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-step">PHASE 02</div>
+      <div class="method-title">Active Testing</div>
+      <div class="method-desc">Systematic testing across OWASP API Top 10. Authentication, authorisation, rate limiting, token management, cross-tenant isolation.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-step">PHASE 03</div>
+      <div class="method-title">Compliance Mapping</div>
+      <div class="method-desc">Every finding mapped to GDPR, SOC2 or ISO27001. We tell you what it means for your auditors, your DPO and your customers.</div>
+    </div>
+    <div class="method-card">
+      <div class="method-step">PHASE 04</div>
+      <div class="method-title">Report & Remediation</div>
+      <div class="method-desc">Detailed report with proof of concept, severity, compliance implications and remediation guidance. We stay available after delivery.</div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="section-label">// About</div>
+  <h2>Who is behind SecureBase</h2>
+  <div class="about-wrap">
+    <div class="about-body">
+      <p>SecureBase was built on a simple observation. <strong>Most penetration tests miss the most obvious things.</strong> Not because testers are incompetent. Because they test from the wrong angle.</p>
+      <p>We start from the outside. <span class="accent">Anonymous. Unauthenticated.</span> The way a real attacker starts. We have found critical vulnerabilities in enterprise platforms used by some of the most recognised companies in the world without ever logging in.</p>
+      <p>14 years across penetration testing, API security, GDPR compliance, BC-DR and enterprise architecture. Clients across the UK, USA and Gulf region. We work quietly, document everything and tell you what it means, not just what we found.</p>
+      <p>Every engagement follows responsible disclosure. <strong>Zero data retained. Zero affected individuals contacted.</strong></p>
+    </div>
+    <div>
+      <ul class="capability-list">
+        <li><span class="cap-icon">→</span>BOLA, IDOR, Mass Assignment, Domain Takeover and DNS Spoofing across active responsible disclosures</li>
+        <li><span class="cap-icon">→</span>SOC2, ISO27001 and GDPR compliance framework experience</li>
+        <li><span class="cap-icon">→</span>Cloud infrastructure investigation across AWS, Azure and GCP</li>
+        <li><span class="cap-icon">→</span>SQL, Python, Bash, JSON and REST API expertise</li>
+        <li><span class="cap-icon">→</span>FinTech, RegTech and enterprise SaaS across UK, US and MENA</li>
+        <li><span class="cap-icon">→</span>Arabic, English and Urdu. Operating across MENA, UK and APAC.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="section-label">// Contact</div>
+  <div class="contact-wrap">
+    <div class="contact-left">
+      <h2>Ready to find out what others missed?</h2>
+      <p>We work with companies across the UK, USA and Gulf region. Engagements are scoped, documented and handled with full responsible disclosure standards. All enquiries treated with complete discretion.</p>
+      <div class="contact-items">
+        <a href="mailto:kayzee@securebase.com" class="contact-item"><div class="contact-item-icon">@</div>kayzee@securebase.com</a>
+        <a href="https://www.linkedin.com/in/khawar-zahoor/" target="_blank" class="contact-item"><div class="contact-item-icon">in</div>linkedin.com/in/khawar-zahoor</a>
+      </div>
+    </div>
+    <div>
+      <div class="terminal-box">
+        <div class="terminal-bar">
+          <div class="terminal-dot r"></div>
+          <div class="terminal-dot y"></div>
+          <div class="terminal-dot g"></div>
+          <div class="terminal-title">securebase ~ recon</div>
+        </div>
+        <div class="terminal-body" id="terminal-output"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo"><div class="logo-dot"></div>Secure<span>Base</span></div>
+  <p>© 2026 SecureBase. Responsible disclosure. All rights reserved.</p>
+  <p>Built on integrity. <a href="mailto:kayzee@securebase.com" style="color:var(--purple-light);text-decoration:none;">kayzee@securebase.com</a></p>
+</footer>
+
+<script>
+  const lines = [
+    { delay: 0,    type: 'cmd',     text: 'nmap -sV --open target.api' },
+    { delay: 800,  type: 'out',     text: 'Scanning...' },
+    { delay: 1600, type: 'success', text: 'PORT 443/tcp open  https' },
+    { delay: 2000, type: 'success', text: 'PORT 8080/tcp open  http-proxy' },
+    { delay: 2400, type: 'blank',   text: '' },
+    { delay: 2600, type: 'cmd',     text: 'curl -X GET /api/v2/users --no-auth' },
+    { delay: 3400, type: 'warn',    text: 'HTTP 200 OK — no auth required' },
+    { delay: 3800, type: 'blank',   text: '' },
+    { delay: 4000, type: 'cmd',     text: 'python3 fuzz_tokens.py --target prod' },
+    { delay: 4800, type: 'out',     text: 'Testing 500 token combinations...' },
+    { delay: 5400, type: 'red',     text: '[!] Token reuse across tenants — confirmed' },
+    { delay: 5800, type: 'blank',   text: '' },
+    { delay: 6000, type: 'cmd',     text: 'check --rate-limit /api/distribution' },
+    { delay: 6800, type: 'red',     text: '[!] 135 requests — 0 throttling detected' },
+    { delay: 7200, type: 'blank',   text: '' },
+    { delay: 7400, type: 'cmd',     text: 'generate report --format pdf' },
+    { delay: 8200, type: 'success', text: 'report.pdf ready — 12 findings documented' },
+    { delay: 8600, type: 'blank',   text: '' },
+    { delay: 8800, type: 'cmd',     text: '' },
+  ];
+
+  const colorMap = {
+    cmd:     'var(--purple-light)',
+    out:     'var(--text)',
+    success: '#4ade80',
+    warn:    '#fbbf24',
+    red:     '#f87171',
+    blank:   'transparent',
+  };
+
+  const terminal = document.getElementById('terminal-output');
+
+  lines.forEach(({ delay, type, text }) => {
+    setTimeout(() => {
+      const div = document.createElement('div');
+      if (type === 'blank') {
+        div.innerHTML = '&nbsp;';
+      } else if (type === 'cmd') {
+        div.innerHTML = `<span style="color:var(--purple-light)">$ </span><span style="color:var(--text)">${text}</span>`;
+      } else {
+        div.style.paddingLeft = '1rem';
+        div.style.color = colorMap[type] || 'var(--text)';
+        div.textContent = text;
+      }
+      terminal.appendChild(div);
+      terminal.scrollTop = terminal.scrollHeight;
+
+      // add cursor on last line
+      if (text === '' && delay === 8800) {
+        const cursor = document.createElement('span');
+        cursor.className = 'cursor';
+        div.appendChild(cursor);
+      }
+    }, delay);
+  });
+</script>
+
+</body>
+</html>
